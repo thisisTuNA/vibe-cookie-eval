@@ -1,0 +1,22 @@
+# Dependencies
+node_modules/
+.venv/
+__pycache__/
+
+# Secrets
+.env
+.env.*
+
+# Large raw results (keep folder via .gitkeep)
+results/raw/*/*
+!results/raw/*/metadata.json
+scans/**/*.zip
+scans/**/*.tar.gz
+
+# Copyrighted references and local Claude Code settings
+references/*.pdf
+.claude/settings.local.json
+
+# OS / editor
+.DS_Store
+Thumbs.db
