@@ -1,8 +1,9 @@
 # vibe-cookie-eval — Project context
 
-Owner: San (solo). Course: HUST "Project 3", semester 20271.
-Final report due: **3 Jan 2027**. Time budget: ~4-6 h/week.
-Advisor meetings: Thursdays and Sundays.
+Owner: San (solo). Course: HUST "Project 3", semester 20261 (to confirm; earlier
+notes said 20271).
+Weekly progress report in **Vietnamese** on the advisor's template, due **before
+Wednesday** each week. No final report required for now.
 
 ## Research question
 How does the prompting workflow used with an AI coding assistant ("vibe coding")
@@ -10,14 +11,15 @@ affect the security and quality of the generated website, with a focus on
 **cookie security and privacy**?
 
 ## Advisor's goals (translated)
-1. Define vibe-coding workflows (one-shot, few-shot / multiple prompts, ...).
-   (Advisor confirmed we may interpret this freely. We use B = incremental
-   multi-turn and candidate E = classic few-shot.)
+Main objective: build a **tool that evaluates web apps made with vibe coding**.
+Steps:
+1. Define vibe-coding workflows.
 2. Run them to generate websites.
-3. Scan the generated code with scanners (SonarQube was named) and collect results.
+3. Scan/check the generated code and collect results.
 4. Build a dataset.
-5. Build the functions of an evaluation tool.
-The advisor encourages diverse scenarios.
+5. Build the evaluation tool's functions.
+
+The background brief is guidance, not a strict spec.
 
 ## Background brief
 PDF to be placed in `references/`. Risks it names:
@@ -31,17 +33,31 @@ PDF to be placed in `references/`. Risks it names:
 It proposes a prompt benchmark (**CookieSecBench**) and **"Secure Vibe Coding"**
 (security constraints written into prompts).
 
-## Design (DRAFT — to be confirmed with advisor on 26 Nov 2026)
+## Design (agreed with advisor 2026-11-26)
 
-### Workflows (how we ask) — see `workflows/`
-- **A** One-shot detailed prompt.
-- **B** Incremental multi-turn: several short prompts, one feature at a time.
-  Not called few-shot.
-- **C** Fix-loop: scanner findings fed back to the AI, 2 rounds.
-- **D** One-shot plus explicit security constraints.
-- **E** (candidate, pilot on S1 only): classic few-shot. The prompt includes
-  example code taken from a DIFFERENT feature than the one being built, so the
-  AI cannot copy a solution.
+### Pipeline
+Semi-manual. San types each prompt into the model's chat app by hand. Tooling
+automates the rest:
+1. Save the code from the response into a run folder.
+2. Build and run the site in Docker.
+3. Run the cookie checks.
+4. Write one metadata record.
+
+No API calls.
+
+### Models (main comparison)
+Start with **Claude free** and **Claude paid** (claude.ai). Add ChatGPT, Gemini
+and DeepSeek if time allows.
+
+### Prompt styles — see `workflows/`
+- **A** Plain one-shot prompt describing the features.
+- **D** The same prompt plus explicit security constraints ("Secure Vibe Coding"
+  from the brief).
+
+Workflows B, C and E are dropped.
+
+Every prompt includes the same neutral **packaging instruction** so the pipeline
+can run any site. Exact wording to be fixed when the S1 prompts are written.
 
 ### Scenarios (what the AI is asked to build) — see `scenarios/`
 - **S1** Login and session.
@@ -52,12 +68,16 @@ It proposes a prompt benchmark (**CookieSecBench**) and **"Secure Vibe Coding"**
 - **S6** Data minimization (cart, search history, UI preferences).
 - Optional: **S7** admin area by role; **S8** OAuth login.
 
-### Matrix
-4 workflows x 6 scenarios = **24 sites**, plus an S1_E pilot. Number of repeat
-runs per cell: undecided. Generator model pinned to `claude-sonnet-5-5`.
-A second model only if time remains.
+Scope is flexible.
+
+### Repeated runs
+Every (model, style, scenario) combination is run several times. The number of
+repeats is decided after the S1 pilot.
 
 ### Checks run on every site
+Checks are **behaviour-based**: they test the running site over HTTP, so results
+do not depend on the framework the model picks. Own checks are the main
+contribution; SonarQube is optional.
 - **Easy:** Set-Cookie flags, expiry, `__Host-` / `__Secure-` prefixes, Domain/Path,
   `SameSite=None` without `Secure`, hardcoded session secrets, tokens in localStorage.
 - **Medium:** session fixation, old session still valid after logout or password
@@ -65,49 +85,44 @@ A second model only if time remains.
   credentials, HSTS / CSP / Cache-Control.
 - **Harder:** cookies set before consent, third-party trackers (Playwright).
 
-### Tools
-- SonarQube (Docker): static analysis + code-quality metrics.
-- Own Python script: cookie and session-behaviour checks.
-- Playwright: consent and third-party checks.
-- OWASP ZAP baseline scan: only if time allows.
+### Metadata per run
+- Model name as shown in the app, plan (free/paid), date.
+- Scenario, prompt style, run number.
+- Prompt verbatim and full response text.
+- Start and end timestamps, number of messages.
+- Token count: an **estimate** (method to be decided), always labelled as an
+  estimate.
+- Each check's result.
 
 ### Open questions
-- Does SonarQube have cookie rules for JavaScript/TypeScript? (It does for some
-  languages, e.g. Java, C#, PHP, Python, Go.) Not yet verified for JS/TS.
-- Fixed framework for all sites, or let the AI choose?
-- Does the advisor agree with this meaning of "scenario"?
-- How is workflow C measured without being graded by the scanner used in its
-  own loop?
-- How many repeat runs per cell?
-- Is effort (turns, tokens, time) a metric?
-- Final scenario list.
+- How to estimate tokens.
+- How to disable memory in each chat app.
+- Number of repeats per combination.
+- Which extra models.
 
 ## Rules for this project
 1. **Experimental hygiene.**
-   - Folder layout: this repo is `$HOME/p3/research`. Generated sites live in
-     `$HOME/p3/apps/<scenario>_<workflow>_<run>/` with two-digit runs,
-     e.g. `S1_A_01`.
-   - San creates each site folder by hand. Each site is generated in a fresh
-     Claude Code session opened inside its own empty site folder, started with:
-     `claude --model claude-sonnet-5-5`
-   - If a generation session asks to read anything outside its own site folder,
-     San denies it.
-   - Helper sessions (like this one) use Opus and never create, read, edit or
-     list anything in `$HOME/p3/apps`.
-   - Never put CLAUDE.md, README or any notes in `$HOME/p3` or `$HOME/p3/apps`,
-     because those are parent folders of every site.
-   - Metadata is NOT stored in site folders. It goes in this repo at
-     `results/raw/<site>/metadata.json`, written by San, with: model ID, effort
-     setting, Claude Code version, date, every prompt verbatim, number of
-     turns/iterations.
-2. **Safety.** Generated apps are untrusted and may be insecure. Run them only on
+   - Every run starts in a **new chat**.
+   - Memory/personalization is off, or a temporary/incognito chat is used.
+   - Never mention the research in a chat.
+   - Record the model name and date for every run.
+   - Run each model's series within a short time window, because chat apps do
+     not let you pin a model version.
+2. **Folder layout.**
+   - `$HOME/p3/research` = this repo.
+   - `$HOME/p3/archive` = git repo of finished generated sites.
+   - `$HOME/p3/apps` = working folder for runs, not in git.
+   - Run folders are named `<model>_<scenario>_<style>_<run>`,
+     e.g. `claude-free_S1_A_01`.
+   - Metadata lives in this repo at `results/raw/<run>/metadata.json`.
+3. **Safety.** Generated apps are untrusted and may be insecure. Run them only on
    localhost or in Docker, never deploy them, and use no real credentials or
    personal data.
-3. **Ask San first** before any long or expensive run (token cost) and before
+4. **Ask San first** before any long or expensive run (token cost) and before
    installing heavy software.
-4. **Honesty.** Be direct. If unsure, say so. Never invent results, references
+5. **Honesty.** Be direct. If unsure, say so. Never invent results, references
    or numbers.
-5. Respond in **English**. Keep the dated decisions log in `docs/decisions.md`.
+6. Respond in **English**. Keep the dated decisions log in `docs/decisions.md`.
 
 ## Repository layout
 ```
@@ -115,11 +130,11 @@ CLAUDE.md          this file
 docs/decisions.md  dated decisions log
 docs/plan.md       6-week plan
 references/        background brief PDF and papers
-workflows/         workflow definitions (A-E)
+workflows/         prompt styles (A and D)
 scenarios/         scenario definitions (S1-S6)
-tools/             scanner configs and own check scripts
+tools/             pipeline, check scripts and scanner configs
 scans/             scanner outputs
-results/raw/       raw per-site results (large files git-ignored)
+results/raw/       raw per-run results and metadata (large files git-ignored)
 results/tables/    aggregated tables
-report/            final report
+report/            weekly reports
 ```

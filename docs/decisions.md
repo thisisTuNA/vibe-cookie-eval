@@ -23,3 +23,20 @@ Newest entries at the bottom. Format: date, decision, reason.
 - `.gitignore`: added `references/*.pdf` and `.claude/settings.local.json`.
 - metadata.json files are committed (.gitignore re-includes them); old
   generated-folder README deleted as superseded.
+
+## 2026-11-26 — Advisor meeting
+- Tool = semi-manual pipeline: San types prompts into chat apps by hand; tooling
+  saves the code, builds and runs the site in Docker, runs the checks and writes
+  metadata. No API calls.
+- Models are the main comparison: Claude free and paid first; ChatGPT, Gemini and
+  DeepSeek optional.
+- Prompt styles A and D kept; workflows B, C and E dropped.
+- Repeated runs with metadata (runs, time, tokens, check results).
+- Scenarios, size and number of repeats are flexible.
+- Weekly progress report on the advisor's template, due before Wednesday.
+- No final report for now.
+
+## 2026-11-28 — Folders
+- Archive repo moved to `$HOME/p3/archive`.
+- Clean-room folder rules removed because generation now happens in chat apps,
+  which cannot see the disk.
