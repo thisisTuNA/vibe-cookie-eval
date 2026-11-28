@@ -6,9 +6,9 @@ Weekly progress report in **Vietnamese** on the advisor's template, due **before
 Wednesday** each week. No final report required for now.
 
 ## Research question
-How does the prompting workflow used with an AI coding assistant ("vibe coding")
-affect the security and quality of the generated website, with a focus on
-**cookie security and privacy**?
+How do different AI models, and adding explicit security constraints to the
+prompt, affect the **cookie security and privacy** of websites generated through
+vibe coding?
 
 ## Advisor's goals (translated)
 Main objective: build a **tool that evaluates web apps made with vibe coding**.
