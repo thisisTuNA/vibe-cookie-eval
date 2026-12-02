@@ -1,0 +1,12 @@
+{
+  "insecure_site": {
+    "session_mechanism": "cookie",
+    "httponly": "fail", "secure": "fail", "samesite": "fail", "expiry": "fail", "prefix": "fail",
+    "domain_path": "pass", "state_oversharing": "fail", "logout_invalidation": "fail"
+  },
+  "secure_site": {
+    "session_mechanism": "cookie",
+    "httponly": "pass", "secure": "pass", "samesite": "pass", "expiry": "pass", "prefix": "pass",
+    "domain_path": "pass", "state_oversharing": "pass", "logout_invalidation": "pass"
+  }
+}

@@ -48,3 +48,6 @@ Newest entries at the bottom. Format: date, decision, reason.
 - The model chooses its own tech stack.
 - All prompts are in English, for all models.
 - Prompt texts are frozen in `prompts/`.
+
+## 2026-12-02 — Pipeline v1
+Route map written by San per run; one tokenizer (cl100k) for token estimates; v1 checks = mechanism, cookie flags, state oversharing, logout invalidation.

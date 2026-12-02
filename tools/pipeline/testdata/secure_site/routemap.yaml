@@ -1,0 +1,15 @@
+# Route map for the deliberately SECURE sample site.
+signup:
+  url: /register
+  fields: {name: name, username: "", email: email, password: password, confirm_password: ""}
+  submit: ""
+login:
+  url: /login
+  fields: {username: "", email: email, password: password}
+  submit: ""
+profile_url: /profile
+profile_marker: ""
+logout:
+  selector: "#logout"
+  url: ""
+  method: GET
