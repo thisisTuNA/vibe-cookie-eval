@@ -40,3 +40,11 @@ Newest entries at the bottom. Format: date, decision, reason.
 - Archive repo moved to `$HOME/p3/archive`.
 - Clean-room folder rules removed because generation now happens in chat apps,
   which cannot see the disk.
+
+## 2026-12-02 — S1 prompts
+- Prompt A never mentions cookies or sessions, so default behaviour is measured.
+- Only "continue" is allowed as a follow-up when a reply is cut off. A site that
+  "does not run" is a valid result, not a failed run.
+- The model chooses its own tech stack.
+- All prompts are in English, for all models.
+- Prompt texts are frozen in `prompts/`.

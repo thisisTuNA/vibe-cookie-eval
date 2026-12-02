@@ -57,7 +57,7 @@ and DeepSeek if time allows.
 Workflows B, C and E are dropped.
 
 Every prompt includes the same neutral **packaging instruction** so the pipeline
-can run any site. Exact wording to be fixed when the S1 prompts are written.
+can run any site. See `workflows/packaging.md`.
 
 ### Scenarios (what the AI is asked to build) — see `scenarios/`
 - **S1** Login and session.
@@ -129,7 +129,9 @@ contribution; SonarQube is optional.
 CLAUDE.md          this file
 docs/decisions.md  dated decisions log
 docs/plan.md       6-week plan
+docs/run-protocol.md  rules for every run
 references/        background brief PDF and papers
+prompts/           exact prompt texts, frozen (never edit after first use)
 workflows/         prompt styles (A and D)
 scenarios/         scenario definitions (S1-S6)
 tools/             pipeline, check scripts and scanner configs
