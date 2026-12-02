@@ -1,0 +1,2 @@
+claude-paid_S1_D_02: apps/ folder deleted by mistake after record; routemap.yaml reconstructed from chat (same content as used), 2 Dec
+claude-free_S1_D_02: attempt 1 discarded (operator error: chat deleted before reply was saved, run.json answers invalid); no code or results seen; rerun as attempt 2, 2 Dec
