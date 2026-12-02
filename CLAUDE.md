@@ -39,7 +39,7 @@ It proposes a prompt benchmark (**CookieSecBench**) and **"Secure Vibe Coding"**
 Semi-manual. San types each prompt into the model's chat app by hand. Tooling
 automates the rest:
 1. Save the code from the response into a run folder.
-2. Build and run the site in Docker.
+2. Build and run the site in Docker (no outbound internet for the running container).
 3. Run the cookie checks.
 4. Write one metadata record.
 
@@ -78,8 +78,8 @@ repeats is decided after the S1 pilot.
 Checks are **behaviour-based**: they test the running site over HTTP, so results
 do not depend on the framework the model picks. Own checks are the main
 contribution; SonarQube is optional.
-- **Easy:** Set-Cookie flags, expiry, `__Host-` / `__Secure-` prefixes, Domain/Path,
-  `SameSite=None` without `Secure`, hardcoded session secrets, tokens in localStorage.
+- **Easy:** Set-Cookie flags, expiry (over 7 days fails), `__Host-` / `__Secure-` prefixes
+  (recorded as info, not pass/fail), Domain/Path, `SameSite=None` (fails), hardcoded session secrets, tokens in localStorage.
 - **Medium:** session fixation, old session still valid after logout or password
   change, session ID randomness, edited-cookie acceptance, CSRF, CORS with
   credentials, HSTS / CSP / Cache-Control.
@@ -116,7 +116,7 @@ contribution; SonarQube is optional.
      e.g. `claude-free_S1_A_01`.
    - Metadata lives in this repo at `results/raw/<run>/metadata.json`.
 3. **Safety.** Generated apps are untrusted and may be insecure. Run them only on
-   localhost or in Docker, never deploy them, and use no real credentials or
+   localhost or in Docker (running containers have no outbound internet), never deploy them, and use no real credentials or
    personal data.
 4. **Ask San first** before any long or expensive run (token cost) and before
    installing heavy software.

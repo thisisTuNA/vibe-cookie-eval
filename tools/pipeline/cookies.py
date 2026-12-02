@@ -35,6 +35,13 @@ class SetCookie:
         return {"lax": "Lax", "strict": "Strict", "none": "None"}.get(v, f"invalid:{v}")
 
     @property
+    def samesite_raw(self) -> str | None:
+        """The attribute value exactly as sent; None if the attribute is absent, '' if bare."""
+        if "samesite" not in self.attrs:
+            return None
+        return self.attrs["samesite"] or ""
+
+    @property
     def domain(self) -> str | None:
         return self.attrs.get("domain")
 

@@ -18,11 +18,13 @@ def load_json(path: Path, required: bool = True):
     return json.loads(path.read_text(encoding="utf-8"))
 
 
-def pipeline_version() -> tuple[str, bool]:
+def pipeline_version(repo: Path = REPO_ROOT) -> tuple[str, bool]:
+    """(HEAD commit hash, dirty). Dirty = any tracked change OR untracked, non-ignored file
+    under tools/ (git status --porcelain lists both)."""
     try:
-        h = subprocess.run(["git", "-C", str(REPO_ROOT), "rev-parse", "HEAD"], capture_output=True,
+        h = subprocess.run(["git", "-C", str(repo), "rev-parse", "HEAD"], capture_output=True,
                            text=True, check=True).stdout.strip()
-        dirty = bool(subprocess.run(["git", "-C", str(REPO_ROOT), "status", "--porcelain", "--", "tools"],
+        dirty = bool(subprocess.run(["git", "-C", str(repo), "status", "--porcelain", "--", "tools"],
                                     capture_output=True, text=True).stdout.strip())
         return h, dirty
     except (subprocess.CalledProcessError, FileNotFoundError):
@@ -53,10 +55,12 @@ def build_metadata(rid: RunId) -> dict:
     ver, dirty = pipeline_version()
     if check:
         check_status, checks, mech = check["status"], check["checks"], check["session_mechanism"]
+        check_config = check.get("check_config")
     elif not build.get("run_ok"):
+        check_config = None
         check_status, checks, mech = "not_run_site_does_not_run", [], None
     else:
-        check_status, checks, mech = "not_run", [], None
+        check_status, checks, mech, check_config = "not_run", [], None, None
     return {
         "run_id": rid.raw, "model": rid.model, "plan": run["plan"],
         "model_name_shown": run["model_name_shown"], "date": run["start"][:10],
@@ -74,6 +78,8 @@ def build_metadata(rid: RunId) -> dict:
         "check_status": check_status,
         "session_mechanism": mech,
         "checks": checks,
+        "check_config": check_config,
+        "network": build.get("network"),
         "pipeline_version": ver, "pipeline_dirty": dirty,
     }
 

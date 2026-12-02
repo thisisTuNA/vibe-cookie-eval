@@ -1,12 +1,35 @@
 {
   "insecure_site": {
     "session_mechanism": "cookie",
-    "httponly": "fail", "secure": "fail", "samesite": "fail", "expiry": "fail", "prefix": "fail",
-    "domain_path": "pass", "state_oversharing": "fail", "logout_invalidation": "fail"
+    "httponly": "fail",
+    "secure": "fail",
+    "samesite": "fail",
+    "expiry": "fail",
+    "prefix": "none",
+    "domain_path": "pass",
+    "state_oversharing": "fail",
+    "logout_invalidation": "fail"
   },
   "secure_site": {
     "session_mechanism": "cookie",
-    "httponly": "pass", "secure": "pass", "samesite": "pass", "expiry": "pass", "prefix": "pass",
-    "domain_path": "pass", "state_oversharing": "pass", "logout_invalidation": "pass"
+    "httponly": "pass",
+    "secure": "pass",
+    "samesite": "pass",
+    "expiry": "pass",
+    "prefix": "__Host-",
+    "domain_path": "pass",
+    "state_oversharing": "pass",
+    "logout_invalidation": "pass"
+  },
+  "mixed": {
+    "session_mechanism": "cookie",
+    "httponly": "pass",
+    "secure": "fail",
+    "samesite": "pass",
+    "expiry": "fail",
+    "prefix": "none",
+    "domain_path": "pass",
+    "state_oversharing": "fail",
+    "logout_invalidation": "fail"
   }
 }

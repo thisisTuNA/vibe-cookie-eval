@@ -8,7 +8,7 @@ from playwright.sync_api import TimeoutError as PWTimeout
 from playwright.sync_api import sync_playwright
 
 from . import checks as C
-from .config import BASE_URL, IDENTITY, PipelineError
+from .config import BASE_URL, IDENTITY, LONG_LIFETIME_SECONDS, PipelineError, info_only_checks
 from .cookies import SetCookie, parse_set_cookie
 from .routemap import _s
 
@@ -321,7 +321,9 @@ def _flow(browser, rm, steps, raw, marker, profile_url, step) -> dict:
         mech, mech_ev = "none", "no cookie and no storage token after login"
     if control_note:
         mech_ev += f" [{control_note.strip()}]"
-    results = [C.result("session_mechanism", "info", mech_ev, value=mech)]
+    results = [C.result("session_mechanism", "info", mech_ev, value=mech, observed={
+        "session_cookies": necessary, "localStorage_token_keys": ls_tok, "sessionStorage_token_keys": ss_tok})]
+    info_only = info_only_checks()
 
     # ---- cookie checks
     def not_possible(ids: list[str]):
@@ -334,7 +336,7 @@ def _flow(browser, rm, steps, raw, marker, profile_url, step) -> dict:
     flag_ids = ["httponly", "secure", "samesite", "expiry", "prefix", "domain_path"]
     if mech == "cookie":
         for fn in C.FLAG_CHECKS:
-            results.append(fn(sess_cookies))
+            results.append(C.apply_info_only(fn(sess_cookies), info_only))
         results.append(C.check_state_oversharing(all_cookies))
         replay_after = replay_profile(browser, saved_cookie_dicts, profile_url, marker) if logout_ok else None
         res = C.check_logout_invalidation(control_ok, replay_after)
@@ -342,7 +344,7 @@ def _flow(browser, rm, steps, raw, marker, profile_url, step) -> dict:
             (n not in {j["name"] for j in jar_after_logout}) or any(c.name == n and c.is_deletion for c in logout_response_cookies)
             for n in necessary)
         res["evidence"] += f"; cookie cleared in browser at logout: {cleared}"
-        res["cookie_cleared_client_side"] = cleared
+        res["observed"]["cookie_cleared_client_side"] = cleared
         if control_note:
             res["evidence"] += f" [{control_note.strip()}]"
         results.append(res)
@@ -351,4 +353,5 @@ def _flow(browser, rm, steps, raw, marker, profile_url, step) -> dict:
         results.extend(not_possible(flag_ids + ["state_oversharing", "logout_invalidation"]))
 
     return {"status": "completed", "steps": steps, "session_mechanism": mech, "checks": results, "raw": raw,
-            "identity": {k: v for k, v in IDENTITY.items() if k != "password"}}
+            "identity": {k: v for k, v in IDENTITY.items() if k != "password"},
+            "check_config": {"info_only_checks": sorted(info_only), "long_lifetime_seconds": LONG_LIFETIME_SECONDS}}

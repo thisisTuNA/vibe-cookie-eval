@@ -1,0 +1,15 @@
+# Route map for the MIXED sample site (different field names, URLs and logout style).
+signup:
+  url: /signup
+  fields: {name: "", username: username, email: mail, password: pass, confirm_password: ""}
+  submit: ""
+login:
+  url: /signin
+  fields: {username: "", email: mail, password: pass}
+  submit: ""
+profile_url: /me
+profile_marker: ""
+logout:
+  selector: "a[href='/signout']"
+  url: ""
+  method: GET

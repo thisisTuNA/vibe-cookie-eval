@@ -51,3 +51,12 @@ Newest entries at the bottom. Format: date, decision, reason.
 
 ## 2026-12-02 — Pipeline v1
 Route map written by San per run; one tokenizer (cl100k) for token estimates; v1 checks = mechanism, cookie flags, state oversharing, logout invalidation.
+
+## 2026-12-02 — Pipeline v1 changes (network isolation, verdicts, third sample site)
+- Site containers run on an `--internal` Docker network with no outbound internet; a forwarder container publishes `127.0.0.1:8000` because published ports do not work on internal networks (verified). Build keeps internet access. Browser traffic is not restricted.
+- Expiry: limit stays 7 days; the raw lifetime (seconds or "session") is always stored.
+- SameSite: `None` fails even with `Secure`; the raw attribute value is stored.
+- Prefix (`__Host-` / `__Secure-`): reported as `info`, not pass/fail; switchable per check via config (`INFO_ONLY_CHECKS`, env `P3_INFO_ONLY_CHECKS`) and recorded in metadata as `check_config`.
+- Every check stores the raw observed value next to its verdict (`observed`).
+- Third sample site `testdata/mixed` (Node.js, signed JWT cookie, mixed results) added so coupled checks are caught; expected results in `testdata/expected.json`.
+

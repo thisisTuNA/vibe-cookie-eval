@@ -32,8 +32,23 @@ IDENTITY = {
 # 7 days is a judgement call (the brief only says "very long expiry"); change here.
 LONG_LIFETIME_SECONDS = 7 * 24 * 3600
 
+# Checks reported as result "info" (raw value recorded, not counted as pass/fail).
+# Switch one back to a verdict (e.g. prefix for prompt style D) by editing this set, or per
+# invocation with the environment variable P3_INFO_ONLY_CHECKS (comma-separated, empty = none).
+# The setting in force is stored in every metadata.json (check_config).
+INFO_ONLY_CHECKS = {"prefix"}
+
+
+def info_only_checks() -> set[str]:
+    env = os.environ.get("P3_INFO_ONLY_CHECKS")
+    if env is None:
+        return set(INFO_ONLY_CHECKS)
+    return {x.strip() for x in env.split(",") if x.strip()}
+
+
 HOST_PORT = 8000
 BASE_URL = f"http://127.0.0.1:{HOST_PORT}"
+PROXY_IMAGE = "python:3.12-slim"  # helper container that forwards 127.0.0.1:8000 to the isolated site
 BUILD_TIMEOUT_SECONDS = 600
 START_TIMEOUT_SECONDS = 60
 

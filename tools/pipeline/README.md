@@ -39,8 +39,9 @@ of the research). Port 8000 on 127.0.0.1 must be free: one site at a time.
    the *unplaced* blocks (blocks with no recognisable path are never guessed).
 3. **Fill in `apps/<run_id>/routemap.yaml`** by reading `site/`: sign-up and login URLs,
    form field names (`name="..."`), `profile_url`, and the logout click selector (or url + method).
-4. **`build <run_id>`**: `docker build` (10 min limit), then runs the container on
-   `127.0.0.1:8000` (1 GB, 1 CPU, 256 pids, no volumes) and waits up to 60 s for HTTP.
+4. **`build <run_id>`**: `docker build` (10 min limit; the build keeps internet access for
+   dependencies), then runs the site **without outbound internet** (see "Container isolation")
+   reachable on `127.0.0.1:8000` (1 GB, 1 CPU, 256 pids, no volumes) and waits up to 60 s for HTTP.
    A site that does not build or start is a valid result ("does not run"), recorded
    in `build.json`; there is nothing to check then.
 5. **`check <run_id>`**: Playwright Chromium drives sign-up, login, profile, logout and
@@ -50,6 +51,22 @@ of the research). Port 8000 on 127.0.0.1 must be free: one site at a time.
    sites that do not run.
 7. **`archive <run_id>`**: copies `site/` to `$HOME/p3/archive/<run_id>/` and prints the
    git commands to commit it (never commits by itself).
+
+## Container isolation
+
+The site container runs on a per-run `docker network create --internal` network
+(`p3-net-<run_id lowercased>`): it can talk to nothing outside that network, so generated
+code cannot reach the internet at run time (no mounts, no `--privileged`, 1 GB / 1 CPU / 256 pids).
+Verified on this machine (Docker 29.1.3): a port published from a container that is only on an
+internal network is **not** reachable from the host, so a small forwarder container
+(`p3-<run_id>-proxy`, image `python:3.12-slim`, 64 MB / 0.5 CPU / 32 pids) is attached to both the
+default bridge (publishing `127.0.0.1:8000`) and the internal network, and forwards TCP to the
+site. Playwright on the host therefore still uses `http://127.0.0.1:8000`. Third-party scripts
+loaded by the *browser* are unaffected; only the server container is isolated.
+A site that needs the internet at run time (e.g. calls an API at startup) will fail or misbehave,
+which is recorded like any other result. `record` removes site, forwarder and network.
+The integration test proves it with a probe site that tries IPs and DNS names (all `BLOCKED`), plus
+a control run of the same probe on the default network (`REACHED`).
 
 Docker images (`p3-<run_id lowercased>`) are kept; clean up now and then with `docker image prune`.
 
@@ -74,16 +91,22 @@ the jar after login, then reduced to the ones **necessary** for the profile page
 removed in turn and the profile re-requested in a new context. If the login-set cookies alone
 do not reproduce the session, the whole jar is used and the evidence says so.
 
-| check | pass when | notes |
+| check | pass when | raw value stored (`observed`, per cookie) |
 |---|---|---|
-| session_mechanism | (informational, result `info`) | cookie / localStorage token / sessionStorage token / other / none; `undetermined` if login failed |
-| httponly, secure | attribute present | read from the raw header |
-| samesite | Lax, Strict, or None **with** Secure | missing = fail; None without Secure = fail |
-| expiry | session cookie, or lifetime <= 7 days | threshold `LONG_LIFETIME_SECONDS` in `config.py` (judgement call); lifetime in seconds is recorded |
-| prefix | valid `__Host-` or `__Secure-` name | no prefix = fail |
-| domain_path | no `Domain` attribute | Domain and Path are recorded; Path is not judged |
-| state_oversharing | no test email, name, `p3test`, "role" or "admin" in the value or any decoded form | URL-decoding, base64/base64url, JWT payload, Flask/Django-style signed parts (zlib too). Applied to every cookie set at login. Encrypted/opaque values cannot be ruled out |
-| logout_invalidation | the saved session cookies, replayed in a **new** context after logout, no longer show the profile | control replay before logout must succeed, else `error` |
+| session_mechanism | (informational, result `info`) cookie / localStorage token / sessionStorage token / other / none; `undetermined` if login failed | session cookie names, token-like storage keys |
+| httponly, secure | attribute present | true/false from the raw header |
+| samesite | `Lax` or `Strict`. `None` **fails, even with Secure**; missing fails | the raw attribute value (`null` = absent) |
+| expiry | session cookie, or lifetime <= 7 days (`LONG_LIFETIME_SECONDS`, `config.py`) | `lifetime` = seconds or `"session"`, plus raw `max_age` and `expires` |
+| prefix | **not a verdict**: result `info`, `value` = `__Host-`, `__Secure-` or `none` | prefix and whether its requirements are met; `verdict_if_enforced` keeps what pass/fail would have been |
+| domain_path | no `Domain` attribute | Domain and Path (Path is not judged) |
+| state_oversharing | no test email, name, `p3test`, "role" or "admin" in the value or any decoded form | the cookie value and the matches. URL-decoding, base64/base64url, JWT payload, Flask/Django-style signed parts (zlib too); applied to every cookie set at login. Encrypted/opaque values cannot be ruled out |
+| logout_invalidation | the saved session cookies, replayed in a **new** context after logout, no longer show the profile | control replay result, the replay (status, final URL, logged in?), whether the cookie was cleared in the browser |
+
+**Info-only checks.** `INFO_ONLY_CHECKS = {"prefix"}` in `config.py` lists checks reported as `info`.
+To make prefix a verdict again (e.g. for prompt style D) either edit that set or run
+`P3_INFO_ONLY_CHECKS= .venv/bin/python -m pipeline check <run_id>` (comma-separated names; empty = none).
+The setting in force is stored as `check_config` in `check.json` and `metadata.json`; keep it the same
+for all runs you compare. Because the raw values are stored, verdicts can be recomputed later.
 
 Results are `pass` / `fail` / `not_applicable` / `error`. A flow step that fails (field not
 found, ...) is recorded under `steps`, later steps still run, and checks that cannot be made
@@ -105,7 +128,11 @@ cd tools
 .venv/bin/python -m pytest -q                       # unit tests
 P3_INTEGRATION=1 .venv/bin/python -m pytest -q      # + end-to-end on the sample sites (Docker, Chromium)
 ```
+Integration needs port 8000 free and the images `python:3.12-slim` and `node:22-alpine`.
 
-`pipeline/testdata/insecure_site` (no flags, Base64 email cookie, valid after logout) and
-`secure_site` (`__Host-` + HttpOnly + Secure + SameSite=Strict, random id, server-side
-invalidation) come with route maps and `expected.json`. Any mismatch is a checker bug.
+Sample sites in `pipeline/testdata/`, each with a route map; `expected.json` holds the expected result per check:
+`insecure_site` (Python; no flags, Base64 email cookie, valid after logout), `secure_site` (Python;
+`__Host-` + HttpOnly + Secure + SameSite=Strict, random id, server-side invalidation) and `mixed`
+(Node.js, no dependencies; signed JWT with the email in an HttpOnly, SameSite=Lax, non-Secure cookie
+with a 30-day lifetime, a non-session `theme` cookie, logout only clears the cookie), which catches
+coupled checks. `egress_probe` is the network-isolation probe. Any mismatch is a checker bug.

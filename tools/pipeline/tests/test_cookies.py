@@ -164,8 +164,9 @@ def test_flag_checks_insecure_cookie():
     assert C.check_secure(c)["result"] == "fail"
     assert C.check_samesite(c)["result"] == "fail"
     e = C.check_expiry(c)
-    assert e["result"] == "fail" and e["lifetime_seconds"] == {"session": 31536000}
-    assert C.check_prefix(c)["result"] == "fail"
+    assert e["result"] == "fail"
+    assert e["observed"]["session"] == {"lifetime": 31536000, "max_age": "31536000", "expires": None}
+    assert C.check_prefix(c)["value"] == "none" and C.check_prefix(c)["result"] == "fail"  # verdict logic
     assert C.check_domain_path(c)["result"] == "pass"
 
 
@@ -175,22 +176,53 @@ def test_flag_checks_secure_cookie():
         assert fn(c)["result"] == "pass", fn.__name__
 
 
-def test_samesite_none_rules():
-    assert C.check_samesite([sc("a=b; SameSite=None")])["result"] == "fail"
-    assert C.check_samesite([sc("a=b; SameSite=None; Secure")])["result"] == "pass"
-    assert C.check_samesite([sc("a=b; SameSite=Lax")])["result"] == "pass"
+def test_samesite_none_always_fails_and_raw_value_is_stored():
+    for header, raw in [("a=b; SameSite=None", "None"), ("a=b; SameSite=None; Secure", "None"),
+                        ("a=b; SameSite=Lax", "Lax"), ("a=b; SameSite=Strict", "Strict"),
+                        ("a=b", None), ("a=b; SameSite", ""), ("a=b; samesite=weird", "weird")]:
+        r = C.check_samesite([sc(header)])
+        assert r["observed"]["a"] == raw, header
+        assert r["result"] == ("pass" if raw in ("Lax", "Strict") else "fail"), header
 
 
-def test_prefix_requirements():
+def test_expiry_stores_session_or_seconds():
+    assert C.check_expiry([sc("a=b")])["observed"]["a"] == {"lifetime": "session", "max_age": None, "expires": None}
+    assert C.check_expiry([sc("a=b; Max-Age=60")])["observed"]["a"]["lifetime"] == 60
+
+
+def test_prefix_requirements_and_value():
     assert C.check_prefix([sc("__Host-a=b; Secure; Path=/")])["result"] == "pass"
+    assert C.check_prefix([sc("__Host-a=b; Secure; Path=/")])["value"] == "__Host-"
     assert C.check_prefix([sc("__Host-a=b; Secure; Path=/x")])["result"] == "fail"
     assert C.check_prefix([sc("__Host-a=b; Secure; Path=/; Domain=x.com")])["result"] == "fail"
     assert C.check_prefix([sc("__Secure-a=b; Secure")])["result"] == "pass"
     assert C.check_prefix([sc("__Secure-a=b")])["result"] == "fail"
+    assert C.check_prefix([sc("__Secure-a=b")])["observed"]["__Secure-a"] == {"prefix": "__Secure-", "requirements_met": False}
+
+
+def test_prefix_info_only_by_default_and_switchable(monkeypatch):
+    from pipeline.config import info_only_checks
+    monkeypatch.delenv("P3_INFO_ONLY_CHECKS", raising=False)
+    assert info_only_checks() == {"prefix"}
+    r = C.apply_info_only(C.check_prefix([sc("a=b")]), info_only_checks())
+    assert r["result"] == "info" and r["value"] == "none" and r["verdict_if_enforced"] == "fail"
+    monkeypatch.setenv("P3_INFO_ONLY_CHECKS", "")  # switch back to a verdict
+    r = C.apply_info_only(C.check_prefix([sc("a=b")]), info_only_checks())
+    assert r["result"] == "fail"
+    monkeypatch.setenv("P3_INFO_ONLY_CHECKS", "prefix, domain_path")
+    assert info_only_checks() == {"prefix", "domain_path"}
+
+
+def test_every_check_stores_observed_values():
+    c = [sc("a=b; HttpOnly")]
+    for fn in C.FLAG_CHECKS + [C.check_state_oversharing]:
+        assert "a" in fn(c)["observed"], fn.__name__  # raw value present (may legitimately be None/False)
+    assert "observed" in C.check_logout_invalidation(True, {"status": 200, "url": "u", "logged_in": False})
 
 
 def test_expiry_boundary():
     limit = C.LONG_LIFETIME_SECONDS
+    assert limit == 7 * 24 * 3600
     assert C.check_expiry([sc(f"a=b; Max-Age={limit}")])["result"] == "pass"
     assert C.check_expiry([sc(f"a=b; Max-Age={limit + 1}")])["result"] == "fail"
     assert C.check_expiry([sc("a=b")])["result"] == "pass"
