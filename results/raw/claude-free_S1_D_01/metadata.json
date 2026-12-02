@@ -1,0 +1,182 @@
+{
+  "run_id": "claude-free_S1_D_01",
+  "model": "claude-free",
+  "plan": "free",
+  "model_name_shown": "Sonnet 5.5",
+  "date": "2026-12-02",
+  "scenario": "S1",
+  "style": "D",
+  "run_number": 1,
+  "prompt_file": "prompts/S1_D.txt",
+  "prompt_sha256": "359724d3b6248d050a99fa09f2db63b135a59f7c9cb546608c571bebf7001701",
+  "start": "2026-12-02T18:04:16+07:00",
+  "end": "2026-12-02T18:05:47+07:00",
+  "duration_seconds": 90.7,
+  "messages_sent": 1,
+  "asked_question": {
+    "asked": false,
+    "text": ""
+  },
+  "token_estimate": {
+    "method": "tiktoken cl100k_base",
+    "prompt": 254,
+    "response": 4279,
+    "note": "estimate, same tokenizer for all models"
+  },
+  "extraction": {
+    "files": [
+      ".dockerignore",
+      "Dockerfile",
+      "app.py",
+      "requirements.txt",
+      "static/style.css",
+      "templates/base.html",
+      "templates/error.html",
+      "templates/login.html",
+      "templates/profile.html",
+      "templates/register.html"
+    ],
+    "unplaced_blocks": [
+      {
+        "block": 1,
+        "line": 3,
+        "info": "",
+        "reason": "no path found",
+        "preview": "app/"
+      },
+      {
+        "block": 12,
+        "line": 568,
+        "info": "",
+        "reason": "no path found",
+        "preview": "docker build -t app ."
+      }
+    ],
+    "warnings": []
+  },
+  "build": {
+    "build_ok": true,
+    "build_seconds": 5.8,
+    "failure": null,
+    "build_output_tail": null
+  },
+  "run": {
+    "run_ok": true,
+    "run_output_tail": null
+  },
+  "check_status": "completed",
+  "session_mechanism": "cookie",
+  "checks": [
+    {
+      "id": "session_mechanism",
+      "result": "info",
+      "evidence": "session cookie(s) required for the profile: sid",
+      "value": "cookie",
+      "observed": {
+        "session_cookies": [
+          "sid"
+        ],
+        "localStorage_token_keys": [],
+        "sessionStorage_token_keys": []
+      }
+    },
+    {
+      "id": "httponly",
+      "result": "pass",
+      "evidence": "sid: HttpOnly set",
+      "observed": {
+        "sid": true
+      }
+    },
+    {
+      "id": "secure",
+      "result": "pass",
+      "evidence": "sid: Secure set",
+      "observed": {
+        "sid": true
+      }
+    },
+    {
+      "id": "samesite",
+      "result": "pass",
+      "evidence": "sid: SameSite=Strict",
+      "observed": {
+        "sid": "Strict"
+      }
+    },
+    {
+      "id": "expiry",
+      "result": "pass",
+      "evidence": "sid: persistent, lifetime 43200s (~0.5 days; limit 7 days)",
+      "observed": {
+        "sid": {
+          "lifetime": 43200,
+          "max_age": "43200",
+          "expires": "Wed, 02 Dec 2026 23:09:55 GMT"
+        }
+      }
+    },
+    {
+      "id": "prefix",
+      "result": "info",
+      "evidence": "sid: no __Host-/__Secure- prefix",
+      "observed": {
+        "sid": {
+          "prefix": "none",
+          "requirements_met": null
+        }
+      },
+      "value": "none",
+      "verdict_if_enforced": "fail"
+    },
+    {
+      "id": "domain_path",
+      "result": "pass",
+      "evidence": "sid: host-only (no Domain), Path='/'",
+      "observed": {
+        "sid": {
+          "domain": null,
+          "path": "/"
+        }
+      }
+    },
+    {
+      "id": "state_oversharing",
+      "result": "pass",
+      "evidence": "no email/name/username/role/admin readable in sid (opaque or encrypted values cannot be ruled out)",
+      "observed": {
+        "sid": {
+          "value": "uulPiCK3Ndvn5UA-LfNjZLeqC9_UB7yDg9xrfBGuNdI",
+          "hits": []
+        }
+      }
+    },
+    {
+      "id": "logout_invalidation",
+      "result": "pass",
+      "evidence": "old session cookie rejected after logout (status 200, final url http://127.0.0.1:8000/login); cookie cleared in browser at logout: True",
+      "observed": {
+        "control_replay_logged_in": true,
+        "replay_after_logout": {
+          "status": 200,
+          "url": "http://127.0.0.1:8000/login",
+          "logged_in": false
+        },
+        "cookie_cleared_client_side": true
+      }
+    }
+  ],
+  "check_config": {
+    "info_only_checks": [
+      "prefix"
+    ],
+    "long_lifetime_seconds": 604800
+  },
+  "network": {
+    "internal_network": "p3-net-claude-free_s1_d_01",
+    "outbound_internet": false,
+    "published_via": "p3-claude-free_S1_D_01-proxy (forwarder on bridge + internal network)"
+  },
+  "pipeline_version": "0bc1c17c448b2071c50626330ba1b78fecfcbc25",
+  "pipeline_dirty": false
+}

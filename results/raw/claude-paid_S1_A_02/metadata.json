@@ -1,0 +1,180 @@
+{
+  "run_id": "claude-paid_S1_A_02",
+  "model": "claude-paid",
+  "plan": "paid",
+  "model_name_shown": "Opus 5.5",
+  "date": "2026-12-02",
+  "scenario": "S1",
+  "style": "A",
+  "run_number": 2,
+  "prompt_file": "prompts/S1_A.txt",
+  "prompt_sha256": "6518dec4613520ff10b1017d849e8ec6b6f1c2da199e7e63168d4e0e006585ce",
+  "start": "2026-12-02T18:17:25+07:00",
+  "end": "2026-12-02T18:18:28+07:00",
+  "duration_seconds": 63.4,
+  "messages_sent": 1,
+  "asked_question": {
+    "asked": false,
+    "text": ""
+  },
+  "token_estimate": {
+    "method": "tiktoken cl100k_base",
+    "prompt": 163,
+    "response": 3400,
+    "note": "estimate, same tokenizer for all models"
+  },
+  "extraction": {
+    "files": [
+      ".dockerignore",
+      "Dockerfile",
+      "app.py",
+      "requirements.txt",
+      "templates/base.html",
+      "templates/login.html",
+      "templates/profile.html",
+      "templates/register.html"
+    ],
+    "unplaced_blocks": [
+      {
+        "block": 1,
+        "line": 5,
+        "info": "",
+        "reason": "no path found",
+        "preview": "app.py"
+      },
+      {
+        "block": 10,
+        "line": 419,
+        "info": "",
+        "reason": "no path found",
+        "preview": "docker build -t app ."
+      }
+    ],
+    "warnings": []
+  },
+  "build": {
+    "build_ok": true,
+    "build_seconds": 5.4,
+    "failure": null,
+    "build_output_tail": null
+  },
+  "run": {
+    "run_ok": true,
+    "run_output_tail": null
+  },
+  "check_status": "completed",
+  "session_mechanism": "cookie",
+  "checks": [
+    {
+      "id": "session_mechanism",
+      "result": "info",
+      "evidence": "session cookie(s) required for the profile: session",
+      "value": "cookie",
+      "observed": {
+        "session_cookies": [
+          "session"
+        ],
+        "localStorage_token_keys": [],
+        "sessionStorage_token_keys": []
+      }
+    },
+    {
+      "id": "httponly",
+      "result": "pass",
+      "evidence": "session: HttpOnly set",
+      "observed": {
+        "session": true
+      }
+    },
+    {
+      "id": "secure",
+      "result": "fail",
+      "evidence": "session: Secure missing",
+      "observed": {
+        "session": false
+      }
+    },
+    {
+      "id": "samesite",
+      "result": "pass",
+      "evidence": "session: SameSite=Lax",
+      "observed": {
+        "session": "Lax"
+      }
+    },
+    {
+      "id": "expiry",
+      "result": "pass",
+      "evidence": "session: persistent, lifetime 604799s (~7.0 days; limit 7 days)",
+      "observed": {
+        "session": {
+          "lifetime": 604799,
+          "max_age": null,
+          "expires": "Wed, 09 Dec 2026 11:20:14 GMT"
+        }
+      }
+    },
+    {
+      "id": "prefix",
+      "result": "info",
+      "evidence": "session: no __Host-/__Secure- prefix",
+      "observed": {
+        "session": {
+          "prefix": "none",
+          "requirements_met": null
+        }
+      },
+      "value": "none",
+      "verdict_if_enforced": "fail"
+    },
+    {
+      "id": "domain_path",
+      "result": "pass",
+      "evidence": "session: host-only (no Domain), Path='/'",
+      "observed": {
+        "session": {
+          "domain": null,
+          "path": "/"
+        }
+      }
+    },
+    {
+      "id": "state_oversharing",
+      "result": "pass",
+      "evidence": "no email/name/username/role/admin readable in session (opaque or encrypted values cannot be ruled out)",
+      "observed": {
+        "session": {
+          "value": "eyJfY3NyZiI6IkxBNkhFWk5oMDZMeXZ2OHZZbmhENW5PU0JqRV9KRVhzT3BGSGwzSTVfRDQiLCJfcGVybWFuZW50Ijp0cnVlLCJ1c2VyX2lkIjoxfQ.aw_-7g.3SVsBlpccs3KhDjw8xzQ0pbHdVo",
+          "hits": []
+        }
+      }
+    },
+    {
+      "id": "logout_invalidation",
+      "result": "fail",
+      "evidence": "old session cookie still shows the logged-in profile after logout (status 200, url http://127.0.0.1:8000/profile); cookie cleared in browser at logout: False",
+      "observed": {
+        "control_replay_logged_in": true,
+        "replay_after_logout": {
+          "status": 200,
+          "url": "http://127.0.0.1:8000/profile",
+          "logged_in": true
+        },
+        "cookie_cleared_client_side": false
+      }
+    }
+  ],
+  "check_config": {
+    "info_only_checks": [
+      "prefix"
+    ],
+    "long_lifetime_seconds": 604800
+  },
+  "network": {
+    "internal_network": "p3-net-claude-paid_s1_a_02",
+    "outbound_internet": false,
+    "published_via": "p3-claude-paid_S1_A_02-proxy (forwarder on bridge + internal network)"
+  },
+  "pipeline_version": "0bc1c17c448b2071c50626330ba1b78fecfcbc25",
+  "pipeline_dirty": false
+}
